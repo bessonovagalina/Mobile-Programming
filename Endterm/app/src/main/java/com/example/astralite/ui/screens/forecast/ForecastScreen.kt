@@ -68,19 +68,22 @@ private fun ForecastContent(profile: UserProfile) {
     state.result?.let { result ->
         if (result.cached) Text("Saved forecast", style = MaterialTheme.typography.labelMedium)
         val content = result.data.optJSONObject("content") ?: JSONObject()
-        val summary = if (weekly) content.optJSONObject("weekly_summary") ?: content else content
+        val summary = content
         val personal = content.optJSONObject("personal") ?: result.data.optJSONObject("personal") ?: JSONObject()
         val theme = summary.text("theme")
         if (theme.isNotBlank()) Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Theme", style = MaterialTheme.typography.titleMedium)
                 Text(theme)
+                val narrative = if (weekly) content.text("weekly_summary").ifBlank { content.text("text") } else content.text("text")
+                if (narrative.isNotBlank()) Text(narrative)
                 val keywords = summary.optJSONArray("keywords")
                 if (keywords != null) Text(keywords.strings().joinToString(" · "))
             }
         }
-        val moon = content.text("moon_sign")
-        val phase = content.text("moon_phase")
+        val astro = result.data.optJSONObject("astro") ?: JSONObject()
+        val moon = astro.optJSONObject("moon_sign")?.text("label").orEmpty()
+        val phase = astro.optJSONObject("moon_phase")?.text("label").orEmpty()
         if (moon.isNotBlank() || phase.isNotBlank()) Text(listOf(moon, phase).filter { it.isNotBlank() }.joinToString(" · "))
         val transits = personal.optJSONArray("transits_top") ?: content.optJSONArray("transits_top")
         if (transits != null && transits.length() > 0) {

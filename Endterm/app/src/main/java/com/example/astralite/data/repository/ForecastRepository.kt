@@ -59,7 +59,8 @@ class ForecastRepository(context: Context) {
             val token = user.getIdToken(false).await().token ?: error("Sign in again")
             val route = if (weekly) "weekly" else "daily"
             val response = api.forecast("$endpoint/forecast/$route", "Bearer $token", body.toString().toRequestBody("application/json".toMediaType()))
-            val data = withContext(Dispatchers.IO) { response.use { JSONObject(it.string()) } }
+            val envelope = withContext(Dispatchers.IO) { response.use { JSONObject(it.string()) } }
+            val data = envelope.optJSONObject("data") ?: envelope
             require(data.optJSONObject("content") != null) { "Unexpected forecast response" }
             check(FirebaseAuth.getInstance().currentUser?.uid == user.uid) { "Account changed" }
             withContext(Dispatchers.IO) {
