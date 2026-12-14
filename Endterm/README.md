@@ -32,3 +32,6 @@ Room forecast caching, FreeAstroAPI via secure backend/Retrofit, daily and weekl
 - Update the existing working project, retaining app/google-services.json and local.properties. Run Gradle sync and assembleDebug before deploying. No API key required for city search.
 
 Automated instrumentation test: `JournalDaoTest` checks CRUD and cross-account isolation; run `./gradlew connectedDebugAndroidTest` with a device connected. Test source is included but not executed in the archive creation environment.
+
+## Update 3 — Personal forecasts
+Signed-in users have a Forecast tab with daily/weekly selection, clickable transit interpretations, refresh, loading/error states and a bounded private local cache. Guest zodiac lookup remains available. The client uses Retrofit and a Firebase-authenticated Python proxy. See server/README.md for deployment and configure the HTTPS origin in forecast_config.xml. The upstream key must never be embedded in Android. This code is not yet tested against a deployed proxy or compiled on the device. Notifications remain a later milestone.

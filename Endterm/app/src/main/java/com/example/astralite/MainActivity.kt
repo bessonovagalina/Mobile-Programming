@@ -1,6 +1,7 @@
 package com.example.astralite
 
 import android.os.Bundle
+import com.example.astralite.ui.screens.forecast.ForecastScreen
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
@@ -65,7 +66,7 @@ private fun SignedInApp(auth: AuthViewModel, uid: String) {
     val backStack by nav.currentBackStackEntryAsState()
     Scaffold(containerColor = Color.Transparent, bottomBar = {
         NavigationBar {
-            listOf("Zodiac" to "zodiac", "Journal" to "journal", "Profile" to "profile").forEach { (title, route) ->
+            listOf("Forecast" to "zodiac", "Journal" to "journal", "Profile" to "profile").forEach { (title, route) ->
                 NavigationBarItem(selected = backStack?.destination?.route == route, onClick = {
                     nav.navigate(route) { launchSingleTop = true; popUpTo("zodiac") { saveState = true }; restoreState = true }
                 }, icon = { Text("✦") }, label = { Text(title) })
@@ -73,7 +74,7 @@ private fun SignedInApp(auth: AuthViewModel, uid: String) {
         }
     }) { padding ->
         NavHost(navController = nav, startDestination = "zodiac", modifier = Modifier.padding(padding)) {
-            composable("zodiac") { ZodiacScreen() }
+            composable("zodiac") { ForecastScreen(state.profile, state.isLoading, state.error, auth::refreshProfile, { nav.navigate("profile") { launchSingleTop = true } }) }
             composable("journal") {
                 val context = LocalContext.current.applicationContext
                 val factory = remember(context, uid) {
