@@ -1,1 +1,34 @@
+# AstraLite — Endterm development, profile and journal milestone
 
+This is the original Midterm Android Studio project updated with Firebase email/password authentication, guest mode and a remotely stored editable user profile. Zodiac lookup is retained; the previous Mood/History screens are replaced in navigation by a persistent journal. Random prediction generation was removed. This is not yet the complete Endterm submission.
+
+## Setup
+1. Open the folder containing `settings.gradle.kts` in Android Studio. Keep your existing Android SDK and Gradle JDK configuration.
+2. Copy the `google-services.json` downloaded for your Firebase Android app (`com.example.astralite`) into `app/`. It is intentionally not included or tracked in Git.
+3. Enable Email/Password authentication and create the default Firestore database in Firebase Console. Publish the rules from `firestore.rules` in the Rules tab.
+4. Sync Gradle and run on an emulator or device with internet access. On Windows, run ` .\gradlew.bat assembleDebug` from the project root to check compilation.
+5. Register a new account through the app. Do not use a shared demo account. Open Profile and save your birth details. Choose a birth city from the search results; coordinates and IANA timezone are filled automatically.
+
+## Architecture
+Compose UI -> AuthViewModel (StateFlow, viewModelScope) -> AuthRepository -> Firebase Authentication / Cloud Firestore. Firestore profile documents are stored at `users/{uid}`. Profile reload can recover a missing document after partial registration failure. Firebase persists the sign-in session. Guest mode permits zodiac lookup, not the journal or profile. Journal data is scoped by Firebase UID.
+
+## Manual verification
+- Guest can calculate zodiac sign and return to sign-in.
+- Register, open Profile, save valid fields, reload and confirm Firestore document.
+- Invalid email/password and mismatched passwords display feedback.
+- Restart and verify the session survives. Sign out and verify guest cannot see private screens.
+- Register a different account and verify separate profile data.
+- Disconnect internet and check profile error and retry.
+
+## Still to implement for Endterm
+Room forecast caching, FreeAstroAPI via secure backend/Retrofit, daily and weekly forecasts, WorkManager and notifications, final screenshots and defense documentation. This update has not been compiled or run in the archive creation environment (no Android SDK or Firebase configuration).
+
+## Update 2 — Profile and Journal
+- Birth city autocomplete uses Open-Meteo Geocoding (GeoNames), with explicit selection of a matching city and automatic latitude, longitude and IANA timezone. Only the city query is sent to this service. https://open-meteo.com/en/docs/geocoding-api
+- Native date and time pickers; unknown birth time is supported. Existing saved coordinates remain usable until the city is changed.
+- Journal replaces the old Mood/History tabs. Room stores entries locally, with a foreign key to a local owner UID and UID-scoped queries. Create, read/edit and delete (confirmation), optional mood, date filtering; Flow updates the list. No cloud journal sync or encryption beyond Android app storage isolation. Existing in-memory moods cannot be migrated after process death. Do not uninstall if you wish to retain journal data.
+- Room 2.7.2 + KSP added; previously working Firebase/Compose versions unchanged. Schema version 1, generated schema in app/schemas; future changes require explicit migrations.
+- Test: create two accounts, save a birth city, check coordinates in Firestore, create/edit/delete journal entries, switch accounts and verify isolation, enable airplane mode after signing in and verify local CRUD after restart. City search and cloud profile refresh need internet. Forecasts and notifications are not implemented yet.
+- Update the existing working project, retaining app/google-services.json and local.properties. Run Gradle sync and assembleDebug before deploying. No API key required for city search.
+
+Automated instrumentation test: `JournalDaoTest` checks CRUD and cross-account isolation; run `./gradlew connectedDebugAndroidTest` with a device connected. Test source is included but not executed in the archive creation environment.

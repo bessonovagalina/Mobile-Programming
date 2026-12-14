@@ -29,28 +29,11 @@ fun getZodiacSign(day: Int, month: Int): String {
     }
 }
 
-fun getDailyPrediction(): String {
-    val predictions = listOf(
-        "Today is a great day to start something new.",
-        "A pleasant surprise may be waiting for you.",
-        "Trust your intuition today.",
-        "Take time to focus on yourself.",
-        "An interesting opportunity may appear.",
-        "A conversation could bring you inspiration.",
-        "Small steps will lead to big achievements.",
-        "Today is a good day for creativity."
-    )
-
-    return predictions.random()
-}
-
-
 @Composable
 fun ZodiacScreen() {
     var day by rememberSaveable { mutableStateOf("") }
     var month by rememberSaveable { mutableStateOf("") }
     var result by rememberSaveable { mutableStateOf("") }
-    var prediction by rememberSaveable { mutableStateOf("") }
 
     Column(
         modifier = Modifier
@@ -75,7 +58,6 @@ fun ZodiacScreen() {
             onValueChange = {
                 day = it
                 result = ""
-                prediction = ""
             },
             label = { Text("Birth Day") },
             keyboardOptions = KeyboardOptions(
@@ -88,10 +70,9 @@ fun ZodiacScreen() {
 
         OutlinedTextField(
             value = month,
-            onValueChange = {
+            onValueChange = { //изменяется когда поле меняет текст
                 month = it
                 result = ""
-                prediction = ""
             },
             label = { Text("Birth Month (1-12)") },
             keyboardOptions = KeyboardOptions(
@@ -118,11 +99,9 @@ fun ZodiacScreen() {
                     d in 1..maxDay
                 ) {
                     result = getZodiacSign(d, m)
-                    prediction = getDailyPrediction()
                 } else {
                     result = "Please enter a valid date"
-                    prediction = ""
-                }
+                    }
             }
         ) {
             Text("Find My Sign")
@@ -137,29 +116,5 @@ fun ZodiacScreen() {
             )
         }
 
-        if (prediction.isNotEmpty()) {
-            Spacer(Modifier.height(20.dp))
-
-            Card(
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(20.dp)
-                ) {
-                    Text(
-                        text = "Your Daily Prediction ✨",
-                        style = MaterialTheme.typography.titleMedium
-                    )
-
-                    Spacer(Modifier.height(8.dp))
-
-                    Text(
-                        text = prediction,
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                }
-            }
-        }
     }
 }
-

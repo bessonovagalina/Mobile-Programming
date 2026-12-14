@@ -35,6 +35,8 @@ class AstroViewModel : ViewModel() {
         }
     }
 
+    fun clearHistory() { _moodHistory.value = emptyList() }
+
     fun deleteMood(id: Long) {
         viewModelScope.launch {
             _moodHistory.value =

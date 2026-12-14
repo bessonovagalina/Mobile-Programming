@@ -28,7 +28,7 @@ fun LavenderBackground(
                 durationMillis = 3000,
                 easing = EaseInOutSine
             ),
-            repeatMode = RepeatMode.Reverse
+            repeatMode = RepeatMode.Reverse //после заверш анимация идет обратно
         ),
         label = "starGlow"
     )
