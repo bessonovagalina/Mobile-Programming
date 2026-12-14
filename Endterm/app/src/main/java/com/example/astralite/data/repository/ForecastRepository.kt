@@ -32,7 +32,7 @@ data class ForecastResult(val data: JSONObject, val cached: Boolean)
 class ForecastRepository(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("forecast_cache_v1", Context.MODE_PRIVATE)
     private val api = Retrofit.Builder().baseUrl("https://localhost/")
-        .client(OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(45, TimeUnit.SECONDS).build())
+        .client(OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(150, TimeUnit.SECONDS).callTimeout(180, TimeUnit.SECONDS).build())
         .build().create(ForecastApi::class.java)
     private val endpoint = context.getString(com.example.astralite.R.string.forecast_proxy_url).trim().trimEnd('/')
 
