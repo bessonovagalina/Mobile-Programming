@@ -1,6 +1,7 @@
 package com.example.astralite
 
 import android.os.Bundle
+import com.example.astralite.background.ForecastNotifications
 import com.example.astralite.ui.screens.forecast.ForecastScreen
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -40,6 +41,16 @@ class MainActivity : ComponentActivity() {
 fun AstraApp() {
     val auth: AuthViewModel = viewModel()
     val state by auth.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current.applicationContext
+    val uid = state.uid
+    DisposableEffect(uid) {
+        if (uid != null) ForecastNotifications.ensureScheduled(context, uid)
+        onDispose {
+            // Stop private work on logout/account switch, not on Activity recreation.
+            if (uid != null && com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid != uid)
+                ForecastNotifications.stop(context, uid)
+        }
+    }
     LavenderBackground {
         when {
             state.uid != null -> key(state.uid) { SignedInApp(auth, requireNotNull(state.uid)) }

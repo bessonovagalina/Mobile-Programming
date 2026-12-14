@@ -86,6 +86,7 @@ fun ProfileScreen(state: AuthUiState, vm: AuthViewModel) {
             else Text("Search for a city and choose a matching result. Coordinates are detected automatically.", style = MaterialTheme.typography.bodySmall)
             Text("City data: Open-Meteo / GeoNames", style = MaterialTheme.typography.labelSmall)
             Button(onClick = { vm.saveProfile(name, date, time, city, lat.toString(), lng.toString(), zone, timeKnown) }, enabled = !state.isLoading && selected, modifier = Modifier.fillMaxWidth()) { Text("Save profile") }
+            NotificationSettings(p.uid, p.birthDate.isNotBlank() && p.birthCity.isNotBlank() && p.latitude != null && p.longitude != null && p.timezone.isNotBlank() && (!p.timeKnown || p.birthTime.isNotBlank()))
         }
         OutlinedButton(onClick = vm::refreshProfile, enabled = !state.isLoading, modifier = Modifier.fillMaxWidth()) { Text("Reload profile") }
         TextButton(onClick = vm::logout, enabled = !state.isLoading, modifier = Modifier.fillMaxWidth()) { Text("Sign out") }

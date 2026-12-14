@@ -4,6 +4,9 @@ import android.content.Context
 import com.example.astralite.data.local.ForecastEntity
 import com.example.astralite.data.local.JournalDatabase
 import com.example.astralite.domain.model.UserProfile
+import com.example.astralite.domain.model.ForecastResult
+import com.example.astralite.data.remote.ForecastApi
+import com.example.astralite.data.remote.ForecastResponseDto
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
@@ -26,12 +29,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.util.concurrent.TimeUnit
 
-interface ForecastApi {
-    @POST
-    suspend fun forecast(@Url url: String, @Header("Authorization") token: String, @Body body: RequestBody): ResponseBody
-}
-
-data class ForecastResult(val data: JSONObject, val cached: Boolean, val date: String, val warning: String? = null)
 
 class ForecastRepository(context: Context) {
     private val dao = JournalDatabase.get(context).forecastDao()
@@ -89,8 +86,7 @@ class ForecastRepository(context: Context) {
             val token = user.getIdToken(false).await().token ?: error("Sign in again")
             val response = api.forecast("$endpoint/forecast/$period", "Bearer $token", body.toString().toRequestBody("application/json".toMediaType()))
             val envelope = withContext(Dispatchers.IO) { response.use { JSONObject(it.string()) } }
-            val data = envelope.optJSONObject("data") ?: envelope
-            require(data.optJSONObject("content") != null) { "Unexpected forecast response" }
+            val data = ForecastResponseDto.fromJson(envelope).payload
             checkAccount(profile)
             dao.save(entity(data.toString()))
             checkAccount(profile)

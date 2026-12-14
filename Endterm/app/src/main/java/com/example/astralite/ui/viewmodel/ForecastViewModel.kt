@@ -3,7 +3,7 @@ package com.example.astralite.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.astralite.data.repository.ForecastRepository
-import com.example.astralite.data.repository.ForecastResult
+import com.example.astralite.domain.model.ForecastResult
 import com.example.astralite.domain.model.UserProfile
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
