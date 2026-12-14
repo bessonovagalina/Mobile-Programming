@@ -2,6 +2,8 @@ package com.example.astralite.data.local
 
 import android.content.Context
 import androidx.room.*
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 @Entity(tableName = "journal_owners")
@@ -45,15 +47,22 @@ abstract class JournalDao {
     abstract suspend fun delete(uid: String, id: Long): Int
 }
 
-@Database(entities = [JournalOwner::class, JournalEntry::class], version = 1, exportSchema = true)
+@Database(entities = [JournalOwner::class, JournalEntry::class, ForecastEntity::class], version = 2, exportSchema = true)
 abstract class JournalDatabase : RoomDatabase() {
     abstract fun journalDao(): JournalDao
+    abstract fun forecastDao(): ForecastDao
 
     companion object {
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS forecast_cache (cacheKey TEXT NOT NULL, ownerId TEXT NOT NULL, period TEXT NOT NULL, forecastDate TEXT NOT NULL, profileKey TEXT NOT NULL, payload TEXT NOT NULL, fetchedAt INTEGER NOT NULL, PRIMARY KEY(cacheKey))")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_forecast_cache_ownerId_period_profileKey ON forecast_cache (ownerId, period, profileKey)")
+            }
+        }
         @Volatile private var instance: JournalDatabase? = null
         fun get(context: Context): JournalDatabase = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(context.applicationContext, JournalDatabase::class.java,
-                "astralite_journal.db").build().also { instance = it }
+                "astralite_journal.db").addMigrations(MIGRATION_1_2).build().also { instance = it }
         }
     }
 }

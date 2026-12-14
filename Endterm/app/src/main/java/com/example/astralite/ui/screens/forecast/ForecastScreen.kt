@@ -54,7 +54,12 @@ private fun ForecastContent(profile: UserProfile) {
     val state by vm.state.collectAsStateWithLifecycle()
     var weekly by rememberSaveable { mutableStateOf(false) }
     val today = LocalDate.now()
-    val date = if (weekly) today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)) else today
+    val currentDate = if (weekly) today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)) else today
+    var savedDate by rememberSaveable(weekly, profile.uid, currentDate.toString()) { mutableStateOf<String?>(null) }
+    val date = savedDate?.let { LocalDate.parse(it) } ?: currentDate
+    val archiveRepository = remember(context) { ForecastRepository(context) }
+    val savedDatesFlow = remember(profile, weekly) { archiveRepository.observeSavedDates(profile, weekly) }
+    val savedDates by savedDatesFlow.collectAsStateWithLifecycle(initialValue = emptyList())
     var selected by remember { mutableStateOf<JSONObject?>(null) }
     LaunchedEffect(profile, weekly, date) { selected = null; vm.load(profile, weekly, date) }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -62,11 +67,25 @@ private fun ForecastContent(profile: UserProfile) {
         FilterChip(selected = weekly, onClick = { weekly = true }, label = { Text("Weekly") })
     }
     Text(if (weekly) "Week of $date" else date.toString())
+    var archiveOpen by remember { mutableStateOf(false) }
+    if (savedDates.isNotEmpty()) {
+        OutlinedButton(onClick = { archiveOpen = true }) { Text("Saved forecasts (" + savedDates.size + ")") }
+    }
+    if (savedDate != null) TextButton(onClick = { savedDate = null }) { Text("Back to current forecast") }
+    if (archiveOpen) AlertDialog(
+        onDismissRequest = { archiveOpen = false },
+        title = { Text("Saved forecasts") },
+        text = { Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
+            savedDates.forEach { day -> TextButton(onClick = { savedDate = day; archiveOpen = false }) { Text(day) } }
+        } },
+        confirmButton = { TextButton(onClick = { archiveOpen = false }) { Text("Close") } }
+    )
     OutlinedButton(onClick = { vm.load(profile, weekly, date, true) }, enabled = !state.loading) { Text("Refresh forecast") }
     if (state.loading) CircularProgressIndicator()
     state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     state.result?.let { result ->
-        if (result.cached) Text("Saved forecast", style = MaterialTheme.typography.labelMedium)
+        if (result.cached) Text("Saved forecast · " + result.date, style = MaterialTheme.typography.labelMedium)
+        result.warning?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         val content = result.data.optJSONObject("content") ?: JSONObject()
         val summary = content
         val personal = content.optJSONObject("personal") ?: result.data.optJSONObject("personal") ?: JSONObject()
