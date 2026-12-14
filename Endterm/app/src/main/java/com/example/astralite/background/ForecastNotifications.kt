@@ -93,6 +93,7 @@ object ForecastNotifications {
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle("Your daily forecast is ready")
             .setContentText(theme.ifBlank { "Open AstraLite to read your forecast." })
+            .setStyle(NotificationCompat.BigTextStyle().bigText(theme.ifBlank { "Open AstraLite to read your forecast." }))
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setContentIntent(pending)
             .setAutoCancel(true)

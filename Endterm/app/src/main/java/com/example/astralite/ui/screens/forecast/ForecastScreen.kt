@@ -16,6 +16,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.astralite.data.repository.ForecastRepository
 import com.example.astralite.domain.model.UserProfile
 import com.example.astralite.ui.viewmodel.ForecastViewModel
+import com.example.astralite.domain.model.ForecastHighlight
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.DayOfWeek
@@ -90,6 +91,12 @@ private fun ForecastContent(profile: UserProfile) {
         val summary = content
         val personal = content.optJSONObject("personal") ?: result.data.optJSONObject("personal") ?: JSONObject()
         val theme = summary.text("theme")
+        if (!weekly) Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(if (date == today) "Today’s insight" else "Daily insight", style = MaterialTheme.typography.titleMedium)
+                Text(ForecastHighlight.from(result.data))
+            }
+        }
         if (theme.isNotBlank()) Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Theme", style = MaterialTheme.typography.titleMedium)

@@ -1,6 +1,7 @@
 package com.example.astralite.background
 
 import android.content.Context
+import com.example.astralite.domain.model.ForecastHighlight
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
@@ -28,7 +29,7 @@ class DailyForecastWorker(context: Context, params: WorkerParameters) : Coroutin
             // Reuse today's valid Room entry, or fetch from Retrofit and persist it before notifying.
             val result = ForecastRepository(applicationContext).load(profile, false, date, false)
             if (!active()) return Result.success()
-            val theme = result.data.optJSONObject("content")?.optString("theme").orEmpty()
+            val theme = ForecastHighlight.from(result.data)
             val sent = ForecastNotifications.notifyReady(applicationContext, uid, date, theme)
             Result.success(workDataOf("message" to if (sent) "Today's forecast is saved. Daily alert delivered or already sent." else "Forecast saved. Notifications are disabled."))
         } catch (e: CancellationException) {
