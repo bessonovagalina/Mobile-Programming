@@ -34,6 +34,10 @@ The application starts at authentication when there is no saved session. Guest m
 
 Actual Android device screenshots (18 December 2026). Personal profile values have been masked for privacy.
 
+| Sign in | Guest mode |
+| :---: | :---: |
+| <img src="screenshots/sign-in.webp" width="240" alt="AstraLite sign-in screen with registration and guest options"> | <img src="screenshots/guest-mode.webp" width="240" alt="Guest zodiac lookup with birth day and month input"> |
+
 | Daily forecast and cached data | Private journal |
 | :---: | :---: |
 | <img src="screenshots/daily-forecast.webp" width="240" alt="Daily horoscope with saved data, insight and transit section"> | <img src="screenshots/journal.webp" width="240" alt="Journal entries with date filter, create, read, edit and delete actions"> |
@@ -194,7 +198,7 @@ Room instrumentation test sources `JournalDaoTest` and `ForecastDaoTest` cover C
 .\gradlew.bat connectedDebugAndroidTest
 ```
 
-The included device screenshots show forecast display, journal, profile and a delivered notification. They do not constitute a full automated test report.
+The included device screenshots show sign-in, guest zodiac lookup, forecast display, journal, profile and a delivered notification. They do not constitute a full automated test report.
 
 ## Privacy and limitations
 
