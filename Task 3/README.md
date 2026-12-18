@@ -57,20 +57,19 @@ SQLite (Recipe, CookingSession)
 
 The instrumented persistence test creates an isolated test database and checks CRUD, favorites, ingredient prerequisites, persisted progress, completing sessions, and cascading deletion. A separate UI test performs the cooking workflow and captures screenshots on the emulator.
 
-## Screenshots — additional feature
+## Screenshots
 
-Run `powershell -ExecutionPolicy Bypass -File .\capture-screenshots.ps1` with one emulator running to capture the three real application screenshots, then commit the generated PNGs in `screenshots/`. Alternatively, capture them manually during the steps above and use the same filenames. The images are not included until captured on a live device.
+Screenshots captured from the running Android application.
 
-<!-- Once the PNGs are captured, remove this comment and enable the three Markdown image lines below.
-### 1. Preparation checklist
-![Preparation checklist](screenshots/01-preparation.png)
+| Recipe list | Edit recipe |
+| --- | --- |
+| <img src="screenshots/01-recipe-list.webp" alt="Recipe list" width="260"> | <img src="screenshots/03-edit-recipe.webp" alt="Edit recipe form" width="260"> |
 
-### 2. Cooking and rating
-![Cooking and rating](screenshots/02-cooking.png)
+### Additional feature — Cooking Journal
 
-### 3. Cooking journal and history
-![Cooking journal and history](screenshots/03-journal.png)
--->
+| Ingredient preparation checklist | Cooking journal — active session |
+| --- | --- |
+| <img src="screenshots/02-preparation.webp" alt="Cooking preparation checklist" width="260"> | <img src="screenshots/04-cooking-journal.webp" alt="Cooking journal with an active session" width="260"> |
 
 ## Technologies
 
